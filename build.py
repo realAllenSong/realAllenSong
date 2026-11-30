@@ -17,9 +17,10 @@ MONO = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',m
 TAGLINE = "LLM post-training researcher · AI engineer · M.S. @ Penn · AI Engineer Intern @ Millennium"
 STATUS = "building · New York"
 PROJECTS = [
-    ("ThunderTalk", "ThunderTalk", "on-device voice toolkit for macOS"),
-    ("Wemute", "wemute", "local-first file converter · files → text for LLMs"),
-    ("ASMO", "ASMO", "calendar & to-do your coding agent can use"),
+    ("ThunderTalk", "ThunderTalk", "local voice toolkit · on my own fine-tuned ASR model"),
+    ("Wemute", "wemute", "local file converter · any file → text for AI"),
+    ("ASMO", "ASMO", "a planner your coding agents can use"),
+    ("Keel", "Keel", "agent-first personal finance · no bank login"),
 ]
 PAPERS = [
     ("Learning When to Think While Listening", "first author · under review at ICLR 2027"),
@@ -89,7 +90,7 @@ def level(n):
 
 
 def render(d, t):
-    W, H = 840, 500
+    W, H = 840, 542
     e = html.escape
 
     def text(x, y, s, fill, size=13, weight=400, anchor="start", extra=""):
@@ -112,41 +113,41 @@ def render(d, t):
         text(W - 24, 40, e(STATUS), t["dim"], 12, anchor="end"),
         f'<circle cx="{W - 176}" cy="36" r="4" fill="{t["ok"]}"><animate attributeName="opacity" values="1;.3;1" dur="2s" repeatCount="indefinite"/></circle>',
         text(24, 62, e(TAGLINE), t["dim"], 12),
-        tile(24, 80, 388, 160, "SHIPPING"),
+        tile(24, 80, 388, 202, "SHIPPING"),
     ]
     y = 128
     for name, repo, blurb in PROJECTS:
         out.append(text(40, y, e(name) + span(d["releases"].get(repo, ""), t["acc"], weight=600), t["fg"], 14.5, 600))
         out.append(text(40, y + 17, e(blurb), t["dim"], 11.5))
         y += 42
-    out.append(tile(428, 80, 388, 160, "RESEARCH"))
+    out.append(tile(428, 80, 388, 202, "RESEARCH"))
     out.append(text(444, 136, e(PAPERS[0][0]), t["fg"], 13.5, 600))
     out.append(text(444, 156, e(PAPERS[0][1]), t["dim"], 12))
     out.append(text(444, 190, e(PAPERS[1][0]) + span(PAPERS[1][1], t["dim"], 12), t["fg"], 13.5, 600))
-    out.append(text(444, 222, e(FOCUS), t["acc"], 11.5))
+    out.append(text(444, 264, e(FOCUS), t["acc"], 11.5))
 
-    out.append(tile(24, 256, 792, 140, "ACTIVITY · LAST 12 MONTHS"))
+    out.append(tile(24, 298, 792, 140, "ACTIVITY · LAST 12 MONTHS"))
     cell, gap = 10, 2.4
     for i, week in enumerate(d["weeks"][-53:]):
         for day in week["contributionDays"]:
             wd = (datetime.date.fromisoformat(day["date"]).weekday() + 1) % 7
-            out.append(f'<rect x="{40 + i * (cell + gap):.1f}" y="{294 + wd * (cell + gap):.1f}" width="{cell}" '
+            out.append(f'<rect x="{40 + i * (cell + gap):.1f}" y="{336 + wd * (cell + gap):.1f}" width="{cell}" '
                        f'height="{cell}" rx="2" fill="{t["heat"][level(day["contributionCount"])]}"/>')
-    out.append(text(716, 318, f'{d["total"]:,}', t["fg"], 26, 700))
-    out.append(text(716, 336, "contributions", t["dim"], 11.5))
-    out.append(text(716, 368, str(d["active"]), t["fg"], 20, 700))
-    out.append(text(716, 384, "active days", t["dim"], 11.5))
+    out.append(text(716, 360, f'{d["total"]:,}', t["fg"], 26, 700))
+    out.append(text(716, 378, "contributions", t["dim"], 11.5))
+    out.append(text(716, 410, str(d["active"]), t["fg"], 20, 700))
+    out.append(text(716, 426, "active days", t["dim"], 11.5))
 
-    out.append(tile(24, 412, 388, 68, "STACK"))
+    out.append(tile(24, 454, 388, 68, "STACK"))
     x = 40.0
     for (share, _), colour in zip(d["langs"], t["bars"]):
         w = share * 356
-        out.append(f'<rect x="{x:.1f}" y="446" width="{max(w - 2, 2):.1f}" height="8" rx="2" fill="{colour}"/>')
+        out.append(f'<rect x="{x:.1f}" y="488" width="{max(w - 2, 2):.1f}" height="8" rx="2" fill="{colour}"/>')
         x += w
-    out.append(text(40, 472, e(" · ".join(f"{k} {s * 100:.0f}%" for s, k in d["langs"][:4])), t["dim"], 11))
+    out.append(text(40, 514, e(" · ".join(f"{k} {s * 100:.0f}%" for s, k in d["langs"][:4])), t["dim"], 11))
 
-    out.append(tile(428, 412, 388, 68, "RELEASES"))
-    out.append(text(444, 462, str(d["release_count"]) + span(f'shipped · latest {d["latest"]}', t["dim"], 12, dx=12),
+    out.append(tile(428, 454, 388, 68, "RELEASES"))
+    out.append(text(444, 504, str(d["release_count"]) + span(f'shipped · latest {d["latest"]}', t["dim"], 12, dx=12),
                     t["fg"], 26, 700))
     out.append("</svg>")
     return "".join(out)
