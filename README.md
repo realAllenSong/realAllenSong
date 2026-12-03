@@ -12,10 +12,20 @@ Local-first and agent-first. What you say, your files, your days and your money 
 - **[ASMO · 逐日](https://github.com/realAllenSong/ASMO)**: a planner written like a document. Notes, an Obsidian vault and Apple Calendar sync, plus a tab for everything your coding agents leave you.
 - **[Keel · 龙骨](https://github.com/realAllenSong/Keel)**: a double-entry ledger for your money, with no bank login. Statements from US banks and brokers, Alipay and WeChat Pay.
 
-#### `$ ls ~/agent-tools`
+#### `$ ls ~/tools`
 
 - **[mcp-siesta](https://github.com/realAllenSong/mcp-siesta)**: every new Claude Code or Codex window starts its own copy of every MCP server. mcp-siesta keeps one sleeping copy of each for all of them; on my Mac, 7.7 GB became 0.10 GB.
-- **Open Jarvis** (in development): a voice butler. No typing, just talk, and it speaks up when something needs your attention.
+- **[Spill](https://github.com/realAllenSong/Spill)**: every menu bar item on a notched MacBook, one click away. A panel grows out of the notch with the icons it hides.
+- **Neovis** (in development): a voice butler for the Mac. I talk, it hands the real work to Claude Code and Codex, and it asks before it acts.
+
+#### `$ ls ~/models`
+
+- **[ThunderTalk ASR 0.6B](https://huggingface.co/Oulasong/ThunderTalk-ASR-0.6B)**: my own speech-recognition model, ThunderTalk's default. Fine-tuned from Qwen3-ASR-0.6B for Chinese, English and mixed dictation: token errors 8.7% → 7.7%, developer names like Claude Code written right 86% of the time, about 3× faster than the base model on MLX. Free for personal use and inside ThunderTalk.
+- **[HunyuanVideo-Foley on MLX](https://github.com/realAllenSong/hunyuanvideo-foley-mlx)**: Tencent's model that adds sound to silent video, ported to Apple Silicon, 2.6× faster than PyTorch. [Merged into mlx-audio](https://github.com/Neywa-Labs/mlx-audio/pull/1261) as video-to-audio.
+- **[IndexTTS-2.5 on MLX](https://github.com/realAllenSong/indextts-mlx)**: voice cloning on Apple Silicon with one 2.4 GB download and no PyTorch at run time. Listed in [awesome-mlx](https://github.com/antranapp/awesome-mlx).
+- **[VoxCPM 1.5B on ONNX](https://github.com/realAllenSong/VoxCPM_1.5_ONNX)**: text-to-speech with voice cloning on a CPU.
+- **[MossFormer2 speech enhancement, ONNX](https://huggingface.co/Oulasong/MossFormer2_SE_48K-ONNX)**: 48 kHz noise removal without PyTorch, behind Wemute's Denoise voice.
+- **[Fun-ASR Nano, ONNX](https://huggingface.co/Oulasong/Funasr_Nano_MLT_ONNX)** and **[MOSS Audio Tokenizer, float16](https://huggingface.co/Oulasong/MOSS-Audio-Tokenizer-fp16)** (3.3 GB instead of 7.1 GB).
 
 #### `$ ls ~/research`
 
