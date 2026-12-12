@@ -20,7 +20,7 @@ PROJECTS = [
     ("ThunderTalk", "ThunderTalk", "local voice toolkit · on my own fine-tuned ASR model"),
     ("Wemute", "wemute", "local file converter · any file → text for AI"),
     ("ASMO", "ASMO", "a planner your coding agents can use"),
-    ("Keel", "Keel", "agent-first personal finance · no bank login"),
+    ("Keel", "keel-releases", "agent-first personal finance · no bank login"),
 ]
 PAPERS = [
     ("Learning When to Think While Listening", "first author · under review at ICLR 2027"),

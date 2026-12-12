@@ -10,7 +10,7 @@ Local-first and agent-first. What you say, your files, your days and your money 
 - **[ThunderTalk](https://github.com/realAllenSong/ThunderTalk)**: anything to do with sound, on your Mac. Dictation and transcription on a speech-recognition model I fine-tuned, speaker labels, text-to-speech with voice cloning, music and sound effects.
 - **[Wemute](https://github.com/realAllenSong/wemute)**: converts nearly any file on your Mac, with OCR, background removal and vocal separation built in, and a CLI that turns any file into text for AI.
 - **[ASMO · 逐日](https://github.com/realAllenSong/ASMO)**: a planner written like a document. Notes, an Obsidian vault and Apple Calendar sync, plus a tab for everything your coding agents leave you.
-- **[Keel · 龙骨](https://github.com/realAllenSong/Keel)**: a double-entry ledger for your money, with no bank login. Statements from US banks and brokers, Alipay and WeChat Pay.
+- **[Keel · 龙骨](https://keel.entropinia.com/?lang=en)**: a double-entry ledger for your money, with no bank login. Statements from US banks and brokers, Alipay and WeChat Pay. Free to download; the source is not public.
 
 #### `$ ls ~/tools`
 
