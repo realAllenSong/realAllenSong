@@ -39,6 +39,6 @@ Local-first and agent-first. What you say, your files, your days and your money 
 
 #### `$ cat ~/.links`
 
-[zhiyuansong.com](https://www.zhiyuansong.com)
+[zhiyuansong.com](https://www.zhiyuansong.com) · [Hugging Face](https://huggingface.co/Oulasong)
 
 <sub>The board above is redrawn every day from live GitHub data by <a href="build.py"><code>build.py</code></a>.</sub>
