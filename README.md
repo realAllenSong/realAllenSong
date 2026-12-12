@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/board-dark.svg">
-  <img src="assets/board-light.svg" width="840" alt="Zhiyuan (Allen) Song: LLM post-training researcher and AI engineer. M.S. at Penn, AI Engineer Intern at Millennium. Shipping ThunderTalk, Wemute, ASMO and Keel. First-author papers under review at ICLR 2027 and at KDD-UC 2024. Live board of releases, contributions and stack.">
+  <img src="assets/board-light.svg" width="840" alt="Zhiyuan (Allen) Song: LLM post-training researcher and AI engineer. M.S.E. at Penn; former AI Engineer Intern at Millennium. Shipping ThunderTalk, Wemute, ASMO and Keel. First-author papers under review at ICLR 2027 and at KDD-UC 2024. Live board of releases, contributions and stack.">
 </picture>
 
 #### `$ ls ~/shipping`
@@ -34,8 +34,7 @@ Local-first and agent-first. What you say, your files, your days and your money 
 
 #### `$ tail ~/blog`
 
-- [What 25 weeks of shipping an AI tool at work taught me](https://www.zhiyuansong.com/blog/shipping-an-ai-tool-at-work)
-- [Routing 260 agent skills with 1.2k tokens: what I measured](https://www.zhiyuansong.com/blog/routing-agent-skills)
+- [Routing agent skills with a twelfth of the context: what I measured](https://www.zhiyuansong.com/blog/routing-agent-skills)
 - [What I'm building, and the thread through it](https://www.zhiyuansong.com/blog/what-i-am-building)
 
 #### `$ cat ~/.links`

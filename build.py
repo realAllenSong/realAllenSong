@@ -14,7 +14,7 @@ TOKEN = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
 MONO = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace"
 
 # The parts that don't come from the API. Edit here.
-TAGLINE = "LLM post-training researcher · AI engineer · M.S. @ Penn · AI Engineer Intern @ Millennium"
+TAGLINE = "LLM post-training researcher · AI engineer · M.S.E. @ Penn · ex-AI Engineer Intern @ Millennium"
 STATUS = "building · New York"
 PROJECTS = [
     ("ThunderTalk", "ThunderTalk", "local voice toolkit · on my own fine-tuned ASR model"),
