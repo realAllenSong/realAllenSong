@@ -25,4 +25,9 @@ Each one comes with a CLI and an MCP server. I also made [mcp-siesta](https://gi
 - [ThunderTalk Own Voice](https://huggingface.co/Oulasong/ThunderTalk-Own-Voice), trained from scratch: 4.7 MB, and it picks your voice out when other people are talking.
 - Ports to Apple silicon: [HunyuanVideo-Foley](https://github.com/realAllenSong/hunyuanvideo-foley-mlx) (merged into [mlx-audio](https://github.com/Neywa-Labs/mlx-audio/pull/1261)), [WeMM-Embedding](https://github.com/realAllenSong/wemm-embedding-mlx) and [IndexTTS-2.5](https://github.com/realAllenSong/indextts-mlx).
 
-[Hugging Face](https://huggingface.co/Oulasong), [X](https://x.com/realoulasong)
+### Papers
+
+- [Learning When to Think While Listening in Large Audio-Language Models](https://arxiv.org/abs/2605.27190), arXiv 2026 ([code](https://github.com/realAllenSong/Learning-When-to-Think-While-Listening))
+- [SL4HOI: Supervised Learning for Predicting Health Opportunity Index across States](https://kdd2024.kdd.org/wp-content/uploads/2024/08/14-KDD-UC-Song.pdf), KDD-UC 2024
+
+[Website](https://www.zhiyuansong.com), [Google Scholar](https://scholar.google.com/citations?user=7y17yFgAAAAJ), [Hugging Face](https://huggingface.co/Oulasong), [LinkedIn](https://www.linkedin.com/in/zhiyuan-song-profile/), [X](https://x.com/realoulasong)
