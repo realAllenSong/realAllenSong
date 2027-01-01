@@ -1,44 +1,28 @@
+I work on LLM post-training, and I build products, most of them open source: Mac apps that you and your coding agents can both use. Your voice, files, days and money stay on your own Mac.
+
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/board-dark.svg">
-  <img src="assets/board-light.svg" width="840" alt="Zhiyuan (Allen) Song: LLM post-training researcher and AI engineer. M.S.E. at Penn; former AI Engineer Intern at Millennium. Shipping ThunderTalk, Wemute, ASMO and Keel. First-author papers under review at ICLR 2027 and at KDD-UC 2024. Live board of releases, contributions and stack.">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/year-dark.svg">
+  <img src="assets/year-light.svg" width="100%" alt="The last twelve months of my GitHub activity, drawn as a sound wave. Days with a release are red.">
 </picture>
 
-#### `$ ls ~/shipping`
+<sub>My last twelve months on GitHub, drawn as a sound wave. On the <!-- days -->68<!-- /days --> red days, something shipped. Most recent: <!-- recent --><a href="https://github.com/realAllenSong/ThunderTalk/releases/tag/v1.32.4">ThunderTalk 1.32.4</a> (Dec 30), <a href="https://github.com/realAllenSong/keel-releases/releases/tag/v1.0.8">Keel 1.0.8</a> (Dec 28), <a href="https://github.com/realAllenSong/wemute/releases/tag/v0.9.9">Wemute 0.9.9</a> (Dec 27)<!-- /recent -->.</sub>
 
-Local-first and agent-first. What you say, your files, your days and your money stay on your own Mac, and every app comes with a CLI and an MCP server so your agents can use it too.
+### Apps
 
-- **[ThunderTalk](https://github.com/realAllenSong/ThunderTalk)**: anything to do with sound, on your Mac. Dictation and transcription on a speech-recognition model I fine-tuned, speaker labels, text-to-speech with voice cloning, music and sound effects.
-- **[Wemute](https://github.com/realAllenSong/wemute)**: converts nearly any file on your Mac, with OCR, background removal and vocal separation built in, and a CLI that turns any file into text for AI.
-- **[ASMO · 逐日](https://github.com/realAllenSong/ASMO)**: a planner written like a document. Notes, an Obsidian vault and Apple Calendar sync, plus a tab for everything your coding agents leave you.
-- **[Keel · 龙骨](https://keel.entropinia.com/?lang=en)**: a double-entry ledger for your money, with no bank login. Statements from US banks and brokers, Alipay and WeChat Pay. Free to download; the source is not public.
+<a href="https://thundertalk.entropinia.com/?lang=en"><img src="assets/thundertalk.png" height="46" align="left" alt=""></a> **[ThunderTalk](https://github.com/realAllenSong/ThunderTalk)**<br>Talk, and it types, on a speech model I fine-tuned.
 
-#### `$ ls ~/tools`
+<a href="https://asmo.entropinia.com/?lang=en"><img src="assets/asmo.png" height="46" align="left" alt=""></a> **[ASMO 逐日](https://github.com/realAllenSong/ASMO)**<br>A planner and a notebook in one, synced with Apple Calendar.
 
-- **[mcp-siesta](https://github.com/realAllenSong/mcp-siesta)**: every new Claude Code or Codex window starts its own copy of every MCP server. mcp-siesta keeps one sleeping copy of each for all of them; on my Mac, 7.7 GB became 0.10 GB.
-- **[Spill](https://github.com/realAllenSong/Spill)**: every menu bar item on a notched MacBook, one click away. A panel grows out of the notch with the icons it hides.
-- **Neovis** (in development): a voice butler for the Mac. I talk, it hands the real work to Claude Code and Codex, and it asks before it acts.
+<a href="https://wemute.entropinia.com/"><img src="assets/wemute.png" height="46" align="left" alt=""></a> **[Wemute](https://github.com/realAllenSong/wemute)**<br>Converts almost any file, or turns it into text for AI.
 
-#### `$ ls ~/models`
+<a href="https://keel.entropinia.com/?lang=en"><img src="assets/keel.png" height="46" align="left" alt=""></a> **[Keel 龙骨](https://keel.entropinia.com/?lang=en)**<br>One ledger for money in the US and China. Free, closed source.
 
-- **[ThunderTalk ASR 0.6B](https://huggingface.co/Oulasong/ThunderTalk-ASR-0.6B)**: my own speech-recognition model, ThunderTalk's default. Fine-tuned from Qwen3-ASR-0.6B for Chinese, English and mixed dictation: token errors 8.7% → 7.7%, developer names like Claude Code written right 86% of the time, about 3× faster than the base model on MLX. Free for personal use and inside ThunderTalk.
-- **[HunyuanVideo-Foley on MLX](https://github.com/realAllenSong/hunyuanvideo-foley-mlx)**: Tencent's model that adds sound to silent video, ported to Apple Silicon, 2.6× faster than PyTorch. [Merged into mlx-audio](https://github.com/Neywa-Labs/mlx-audio/pull/1261) as video-to-audio.
-- **[IndexTTS-2.5 on MLX](https://github.com/realAllenSong/indextts-mlx)**: voice cloning on Apple Silicon with one 2.4 GB download and no PyTorch at run time. Listed in [awesome-mlx](https://github.com/antranapp/awesome-mlx).
-- **[VoxCPM 1.5B on ONNX](https://github.com/realAllenSong/VoxCPM_1.5_ONNX)**: text-to-speech with voice cloning on a CPU.
-- **[MossFormer2 speech enhancement, ONNX](https://huggingface.co/Oulasong/MossFormer2_SE_48K-ONNX)**: 48 kHz noise removal without PyTorch, behind Wemute's Denoise voice.
-- **[Fun-ASR Nano, ONNX](https://huggingface.co/Oulasong/Funasr_Nano_MLT_ONNX)** and **[MOSS Audio Tokenizer, float16](https://huggingface.co/Oulasong/MOSS-Audio-Tokenizer-fp16)** (3.3 GB instead of 7.1 GB).
+Each one comes with a CLI and an MCP server. I also made [mcp-siesta](https://github.com/realAllenSong/mcp-siesta), which took the MCP servers on my Mac from 7.7 GB of memory to 0.1 GB, and [Spill](https://github.com/realAllenSong/Spill), which brings back the menu bar icons a MacBook notch hides.
 
-#### `$ ls ~/research`
+### Models
 
-- *Learning When to Think While Listening in Large Audio-Language Models*, under review at ICLR 2027 · [arXiv](https://arxiv.org/abs/2605.27190) · [code](https://github.com/realAllenSong/Learning-When-to-Think-While-Listening)
-- *SL4HOI: Supervised Learning for Predicting Health Opportunity Index across States*, KDD-UC 2024 · [paper](https://kdd2024.kdd.org/wp-content/uploads/2024/08/14-KDD-UC-Song.pdf) · [code](https://github.com/LiranLizqj6pe/SL4HOI-Supervised-Learning-for-Predicting-Health-Opportunity-Index-across-States)
+- [ThunderTalk ASR 0.6B](https://huggingface.co/Oulasong/ThunderTalk-ASR-0.6B), fine-tuned from Qwen3-ASR: 6.5% errors when Chinese and English mix in one sentence, down from 7.6%.
+- [ThunderTalk Own Voice](https://huggingface.co/Oulasong/ThunderTalk-Own-Voice), trained from scratch: 4.7 MB, and it picks your voice out when other people are talking.
+- Ports to Apple silicon: [HunyuanVideo-Foley](https://github.com/realAllenSong/hunyuanvideo-foley-mlx) (merged into [mlx-audio](https://github.com/Neywa-Labs/mlx-audio/pull/1261)), [WeMM-Embedding](https://github.com/realAllenSong/wemm-embedding-mlx) and [IndexTTS-2.5](https://github.com/realAllenSong/indextts-mlx).
 
-#### `$ tail ~/blog`
-
-- [Routing agent skills with a twelfth of the context: what I measured](https://www.zhiyuansong.com/blog/routing-agent-skills)
-- [What I'm building, and the thread through it](https://www.zhiyuansong.com/blog/what-i-am-building)
-
-#### `$ cat ~/.links`
-
-[zhiyuansong.com](https://www.zhiyuansong.com) · [Hugging Face](https://huggingface.co/Oulasong)
-
-<sub>The board above is redrawn every day from live GitHub data by <a href="build.py"><code>build.py</code></a>.</sub>
+[Hugging Face](https://huggingface.co/Oulasong), [X](https://x.com/realoulasong)

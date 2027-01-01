@@ -1,162 +1,101 @@
 #!/usr/bin/env python3
-"""Render the profile status board (assets/board-{dark,light}.svg) from live GitHub data.
+"""Redraw the year as a waveform (assets/year-*.svg) and refresh the numbers in README.md.
 
 Runs daily in GitHub Actions. Standard library only.
 """
-import datetime
-import html
-import json
-import os
-import urllib.request
+import datetime, json, os, re, time, urllib.request
 
 LOGIN = "realAllenSong"
 TOKEN = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
-MONO = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace"
-
-# The parts that don't come from the API. Edit here.
-TAGLINE = "LLM post-training researcher · AI engineer · M.S.E. @ Penn · ex-AI Engineer Intern @ Millennium"
-STATUS = "building · New York"
-PROJECTS = [
-    ("ThunderTalk", "ThunderTalk", "local voice toolkit · on my own fine-tuned ASR model"),
-    ("Wemute", "wemute", "local file converter · any file → text for AI"),
-    ("ASMO", "ASMO", "a planner your coding agents can use"),
-    ("Keel", "keel-releases", "agent-first personal finance · no bank login"),
-]
-PAPERS = [
-    ("Learning When to Think While Listening", "first author · under review at ICLR 2027"),
-    ("SL4HOI", "first author · KDD-UC 2024"),
-]
-FOCUS = "post-training · agent harnesses · continual learning"
-
-THEMES = {
-    "dark": dict(bg="#0b0d10", panel="#12151a", line="#232830", fg="#e6e8eb", dim="#7d8590", acc="#f5a524", ok="#3fb950",
-                 heat=["#1a1e24", "#5a3d0a", "#8f5f0d", "#c98510", "#f5a524"],
-                 bars=["#f5a524", "#e6e8eb", "#7d8590", "#4b5563", "#2f3640"]),
-    "light": dict(bg="#f6f3ec", panel="#fdfcf9", line="#e2dccf", fg="#1d1b17", dim="#6f695e", acc="#b06a00", ok="#1a7f37",
-                  heat=["#ece7db", "#f0d49a", "#e5b354", "#cf8d12", "#9a5b00"],
-                  bars=["#b06a00", "#1d1b17", "#8d867a", "#b9b2a5", "#d8d2c5"]),
+REPOS = {  # repo: name shown
+    "ThunderTalk": "ThunderTalk", "ASMO": "ASMO", "wemute": "Wemute",
+    "keel-releases": "Keel", "Spill": "Spill", "mcp-siesta": "mcp-siesta",
 }
+INK = {"light": ("#1f2328", "#d8432b"), "dark": ("#d1d7e0", "#ff6a4d")}
 
 
-def api(url, body=None):
+def get(url, body=None):
     req = urllib.request.Request(url, data=json.dumps(body).encode() if body else None)
-    req.add_header("Accept", "application/vnd.github+json")
     req.add_header("User-Agent", f"{LOGIN}-profile")
-    if TOKEN:
+    if TOKEN and url.startswith("https://api.github.com/"):
         req.add_header("Authorization", f"Bearer {TOKEN}")
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.load(r)
+    for wait in (2, 6, None):
+        try:
+            with urllib.request.urlopen(req, timeout=20) as r:
+                return r.read()
+        except OSError:
+            if wait is None:
+                raise
+            time.sleep(wait)
 
 
-def fetch():
-    query = """
-    { user(login: "%s") {
-        repositories(first: 100, ownerAffiliations: OWNER, isFork: false, privacy: PUBLIC) {
-          nodes { languages(first: 6, orderBy: {field: SIZE, direction: DESC}) { edges { size node { name } } } } }
-        contributionsCollection { contributionCalendar {
-          totalContributions weeks { contributionDays { date contributionCount } } } } } }""" % LOGIN
-    user = api("https://api.github.com/graphql", {"query": query})["data"]["user"]
-    cal = user["contributionsCollection"]["contributionCalendar"]
-    langs = {}
-    for repo in user["repositories"]["nodes"]:
-        for e in repo["languages"]["edges"]:
-            langs[e["node"]["name"]] = langs.get(e["node"]["name"], 0) + e["size"]
-    total = sum(langs.values()) or 1
-    releases, count, latest = {}, 0, ""
-    for _, repo, _ in PROJECTS:
-        page, tags = 1, []
+def days():
+    q = ('{user(login:"%s"){contributionsCollection{contributionCalendar{weeks{'
+         'contributionDays{date contributionCount}}}}}}' % LOGIN)
+    cal = json.loads(get("https://api.github.com/graphql", {"query": q}))
+    weeks = cal["data"]["user"]["contributionsCollection"]["contributionCalendar"]["weeks"]
+    return [(d["date"], d["contributionCount"]) for w in weeks for d in w["contributionDays"]]
+
+
+def releases():
+    out = []
+    for repo, name in REPOS.items():
+        page = 1
         while True:
-            batch = api(f"https://api.github.com/repos/{LOGIN}/{repo}/releases?per_page=100&page={page}")
-            tags += batch
+            batch = json.loads(get(f"https://api.github.com/repos/{LOGIN}/{repo}/releases?per_page=100&page={page}"))
+            out += [(r["published_at"][:10], name, r["tag_name"], r["html_url"])
+                    for r in batch if not r["draft"] and r["published_at"]]
             if len(batch) < 100:
                 break
             page += 1
-        count += len(tags)
-        if tags:
-            releases[repo] = tags[0]["tag_name"]
-            latest = max(latest, (tags[0]["published_at"] or "")[:10])
-    days = [d for w in cal["weeks"] for d in w["contributionDays"]]
-    return dict(
-        weeks=cal["weeks"],
-        total=cal["totalContributions"],
-        active=sum(1 for d in days if d["contributionCount"]),
-        langs=sorted(((v / total, k) for k, v in langs.items()), reverse=True)[:5],
-        releases=releases, release_count=count, latest=latest,
-    )
+    return sorted(out, reverse=True)
 
 
-def level(n):
-    return 0 if n == 0 else 1 if n < 4 else 2 if n < 10 else 3 if n < 25 else 4
+def wave(data, shipped, ink, red):
+    W, H, mid = 840, 132, 66
+    step = W / len(data)
+    top = max(n for _, n in data) ** 0.5 or 1
+    bars = {ink: [], red: []}
+    for i, (day, n) in enumerate(data):
+        h = 1 + (n ** 0.5 / top) * (mid - 3)
+        bars[red if day in shipped else ink].append(f"M{(i + .5) * step:.2f} {mid - h:.1f}V{mid + h:.1f}")
+    paths = "".join(f'<path d="{"".join(p)}" stroke="{c}"/>' for c, p in bars.items())
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">'
+            '<style>@media (prefers-reduced-motion:no-preference){#r{transform-origin:0 0;'
+            'animation:r 1.8s cubic-bezier(.3,0,.2,1) both}}@keyframes r{from{transform:scaleX(0)}}</style>'
+            f'<clipPath id="c"><rect id="r" width="{W}" height="{H}"/></clipPath>'
+            f'<g clip-path="url(#c)" fill="none" stroke-width="{step * .62:.2f}" stroke-linecap="round">{paths}</g></svg>\n')
 
 
-def render(d, t):
-    W, H = 840, 542
-    e = html.escape
+def fill(text, tag, body):
+    return re.sub(rf"(<!-- {tag} -->).*?(<!-- /{tag} -->)", lambda m: f"{m[1]}{body}{m[2]}", text, flags=re.S)
 
-    def text(x, y, s, fill, size=13, weight=400, anchor="start", extra=""):
-        return (f'<text x="{x}" y="{y}" fill="{fill}" font-family="{MONO}" font-size="{size}" '
-                f'font-weight="{weight}" text-anchor="{anchor}" xml:space="preserve" {extra}>{s}</text>')
 
-    def span(s, fill, size=None, weight=400, dx=10):
-        sz = f' font-size="{size}"' if size else ""
-        return f'<tspan dx="{dx}" fill="{fill}" font-weight="{weight}"{sz}>{e(s)}</tspan>'
+def nice(day):
+    d = datetime.date.fromisoformat(day)
+    return f"{d:%b} {d.day}"
 
-    def tile(x, y, w, h, label):
-        return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="{t["panel"]}" stroke="{t["line"]}"/>'
-                + text(x + 16, y + 24, e(label), t["dim"], 10.5, 600, extra='letter-spacing="1.5"'))
 
-    out = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" '
-        f'aria-label="Zhiyuan Song: status board">',
-        f'<rect width="{W}" height="{H}" rx="12" fill="{t["bg"]}"/>',
-        text(24, 40, "ZHIYUAN SONG" + span("/ allen", t["dim"], 14, dx=14), t["fg"], 20, 700, extra='letter-spacing="2"'),
-        text(W - 24, 40, e(STATUS), t["dim"], 12, anchor="end"),
-        f'<circle cx="{W - 176}" cy="36" r="4" fill="{t["ok"]}"><animate attributeName="opacity" values="1;.3;1" dur="2s" repeatCount="indefinite"/></circle>',
-        text(24, 62, e(TAGLINE), t["dim"], 12),
-        tile(24, 80, 388, 202, "SHIPPING"),
-    ]
-    y = 128
-    for name, repo, blurb in PROJECTS:
-        out.append(text(40, y, e(name) + span(d["releases"].get(repo, ""), t["acc"], weight=600), t["fg"], 14.5, 600))
-        out.append(text(40, y + 17, e(blurb), t["dim"], 11.5))
-        y += 42
-    out.append(tile(428, 80, 388, 202, "RESEARCH"))
-    out.append(text(444, 136, e(PAPERS[0][0]), t["fg"], 13.5, 600))
-    out.append(text(444, 156, e(PAPERS[0][1]), t["dim"], 12))
-    out.append(text(444, 190, e(PAPERS[1][0]) + span(PAPERS[1][1], t["dim"], 12), t["fg"], 13.5, 600))
-    out.append(text(444, 264, e(FOCUS), t["acc"], 11.5))
-
-    out.append(tile(24, 298, 792, 140, "ACTIVITY · LAST 12 MONTHS"))
-    cell, gap = 10, 2.4
-    for i, week in enumerate(d["weeks"][-53:]):
-        for day in week["contributionDays"]:
-            wd = (datetime.date.fromisoformat(day["date"]).weekday() + 1) % 7
-            out.append(f'<rect x="{40 + i * (cell + gap):.1f}" y="{336 + wd * (cell + gap):.1f}" width="{cell}" '
-                       f'height="{cell}" rx="2" fill="{t["heat"][level(day["contributionCount"])]}"/>')
-    out.append(text(716, 360, f'{d["total"]:,}', t["fg"], 26, 700))
-    out.append(text(716, 378, "contributions", t["dim"], 11.5))
-    out.append(text(716, 410, str(d["active"]), t["fg"], 20, 700))
-    out.append(text(716, 426, "active days", t["dim"], 11.5))
-
-    out.append(tile(24, 454, 388, 68, "STACK"))
-    x = 40.0
-    for (share, _), colour in zip(d["langs"], t["bars"]):
-        w = share * 356
-        out.append(f'<rect x="{x:.1f}" y="488" width="{max(w - 2, 2):.1f}" height="8" rx="2" fill="{colour}"/>')
-        x += w
-    out.append(text(40, 514, e(" · ".join(f"{k} {s * 100:.0f}%" for s, k in d["langs"][:4])), t["dim"], 11))
-
-    out.append(tile(428, 454, 388, 68, "RELEASES"))
-    out.append(text(444, 504, str(d["release_count"]) + span(f'shipped · latest {d["latest"]}', t["dim"], 12, dx=12),
-                    t["fg"], 26, 700))
-    out.append("</svg>")
-    return "".join(out)
+def main():
+    here = os.path.dirname(os.path.abspath(__file__))
+    readme = os.path.join(here, "README.md")
+    with open(readme, encoding="utf-8") as f:
+        text = f.read()
+    rel, data = releases(), days()  # a failure here stops the run before anything is written
+    newest = {}
+    for r in rel:
+        newest.setdefault(r[1], r)
+    recent = ", ".join(f'<a href="{u}">{n} {t.lstrip("v")}</a> ({nice(d)})'
+                       for d, n, t, u in sorted(newest.values(), reverse=True)[:3])
+    shipped = {r[0] for r in rel}
+    text = fill(text, "recent", recent)
+    text = fill(text, "days", str(sum(1 for d, _ in data if d in shipped)))
+    for theme, (ink, red) in INK.items():
+        with open(os.path.join(here, "assets", f"year-{theme}.svg"), "w") as f:
+            f.write(wave(data, shipped, ink, red))
+    with open(readme, "w", encoding="utf-8") as f:
+        f.write(text)
 
 
 if __name__ == "__main__":
-    data = fetch()
-    os.makedirs("assets", exist_ok=True)
-    for name, theme in THEMES.items():
-        with open(f"assets/board-{name}.svg", "w") as f:
-            f.write(render(data, theme) + "\n")
-    print(f'{data["total"]} contributions, {data["active"]} active days, {data["release_count"]} releases')
+    main()
